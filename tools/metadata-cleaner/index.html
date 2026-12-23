@@ -17,8 +17,8 @@ $('file').onchange=async e=>{
  fileName=f.name.replace(/\.[^.]+$/,'')+'-cleaned';
  const buf=await f.arrayBuffer();
  const text=new TextDecoder('latin1').decode(buf.slice(0,Math.min(buf.byteLength,2000000)));
- const marks=['Exif','XMP','IPTC','C2PA','c2pa','Photoshop','Adobe','GPS','Make','Model','Software','AI','Stable Diffusion','Midjourney','DALL'];
- const found=marks.filter(m=>text.includes(m));
+ const checks=[['EXIF','Exif\0\0'],['XMP','http://ns.adobe.com/xap/1.0/'],['IPTC','IPTC'],['C2PA','c2pa'],['Photoshop IRB','Photoshop 3.0'],['Stable Diffusion','Stable Diffusion'],['Midjourney','Midjourney'],['DALL-E','DALL-E']];
+ const found=checks.filter(([n,m])=>text.includes(m)).map(([n])=>n);
  img.onload=()=>{$('preview').src=img.src;$('clean').disabled=false;
   $('info').textContent=`文件：${f.name}\n大小：${(f.size/1024).toFixed(1)} KB\n类型：${f.type}\n尺寸：${img.naturalWidth} × ${img.naturalHeight}\n检测到的元数据标记：${found.length?found.join('、'):'未发现常见标记'}`;};
  img.src=URL.createObjectURL(f);
