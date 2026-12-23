@@ -20,7 +20,8 @@ label{display:block;margin:12px 0;color:#d8dee9}pre{white-space:pre-wrap;line-he
 <label>最大边长 <select id="maxside"><option value="0">保持原尺寸</option><option value="2048">2048px</option><option value="1600">1600px</option><option value="1080">1080px</option></select></label>
 <label><input id="grain" type="checkbox"> 自然化：加入极轻微胶片颗粒（减少塑料感）</label>
 <label><input id="rename" type="checkbox" checked> 随机文件名（不保留原文件名）</label>
-<button id="clean" disabled>批量清理并下载</button>
+<label>预设 <select id="preset"><option value="privacy">隐私清理</option><option value="natural">自然化</option><option value="web">网页压缩</option></select></label>
+<button id="clean" disabled>批量清理并下载</button><button id="zip" disabled>打包 ZIP 下载</button>
 <pre id="summary">还没有选择图片。</pre>
 <div id="grid" class="grid"></div>
 </div>
@@ -35,6 +36,44 @@ $('quality').oninput=e=>$('qv').textContent=e.target.value;
 $('drop').onclick=()=>$('file').click();
 ['dragover','dragleave','drop'].forEach(ev=>$('drop').addEventListener(ev,e=>{e.preventDefault();$('drop').classList.toggle('on',ev==='dragover');if(ev==='drop')load(e.dataTransfer.files)}));
 $('file').onchange=e=>load(e.target.files);
+
+function segments(buf,type){
+ const u=new Uint8Array(buf),out=[];
+ if(u[0]===0xFF&&u[1]===0xD8){let i=2;while(i+4<u.length&&u[i]===0xFF){const m=u[i+1];if(m===0xDA)break;const len=(u[i+2]<<8)+u[i+3];const names={0xE0:'APP0/JFIF',0xE1:'APP1/EXIF-XMP',0xE2:'APP2/ICC',0xED:'APP13/Photoshop-IPTC',0xEE:'APP14',0xEB:'APP11/C2PA-JUMBF'};if(names[m])out.push(names[m]+' '+(len/1024).toFixed(1)+'KB');i+=2+len}}
+ else if(u[0]===0x89&&u[1]===0x50){let i=8;while(i+12<=u.length){const len=(u[i]<<24)|(u[i+1]<<16)|(u[i+2]<<8)|u[i+3];const name=String.fromCharCode(...u.slice(i+4,i+8));if(['tEXt','iTXt','zTXt','eXIf','iCCP','tIME'].includes(name))out.push('PNG '+name+' '+(len/1024).toFixed(1)+'KB');i+=12+len}}
+ else if(String.fromCharCode(...u.slice(0,4))==='RIFF'){let i=12;while(i+8<=u.length){const name=String.fromCharCode(...u.slice(i,i+4));const len=u[i+4]|(u[i+5]<<8)|(u[i+6]<<16)|(u[i+7]<<24);if(['EXIF','XMP ','ICCP'].includes(name))out.push('WebP '+name.trim()+' '+(len/1024).toFixed(1)+'KB');i+=8+len+(len%2)}}
+ return out;
+}
+async function scanBlob(blob){
+ const buf=await blob.arrayBuffer();const text=new TextDecoder('latin1').decode(buf.slice(0,Math.min(buf.byteLength,3000000)));
+ const marks=['Exif\0\0','http://ns.adobe.com/xap/1.0/','trainedAlgorithmicMedia','Stable Diffusion','Midjourney','DALL-E','c2pa'];
+ return marks.filter(m=>text.toLowerCase().includes(m.toLowerCase()));
+}
+const crcTable=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=0xFFFFFFFF;for(const b of u)c=crcTable[(c^b)&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+async function makeZip(files){
+ const enc=new TextEncoder(),parts=[],central=[];let offset=0;
+ for(const f of files){const name=enc.encode(f.name),data=new Uint8Array(await f.blob.arrayBuffer()),crc=crc32(data);
+  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,name.length,true);
+  parts.push(h.buffer,name,data);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,name.length,true);c.setUint32(42,offset,true);
+  central.push(c.buffer,name);offset+=30+name.length+data.length;}
+ const centralSize=central.reduce((a,x)=>a+x.byteLength,0);
+ const end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,centralSize,true);end.setUint32(16,offset,true);
+ return new Blob([...parts,...central,end.buffer],{type:'application/zip'});
+}
+async function processAll(){
+ const fmt=$('fmt').value,ext=fmt.split('/')[1].replace('jpeg','jpg'),q=$('quality').value/100,max=+$('maxside').value,out=[];
+ for(let i=0;i<items.length;i++){const {f,img}=items[i];let w=img.naturalWidth,h=img.naturalHeight;
+  if(max&&Math.max(w,h)>max){const s=max/Math.max(w,h);w=Math.round(w*s);h=Math.round(h*s)}
+  const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);
+  if($('grain').checked){const id=ctx.getImageData(0,0,w,h),d=id.data;for(let p=0;p<d.length;p+=4){const n=(Math.random()-0.5)*10;d[p]+=n;d[p+1]+=n;d[p+2]+=n}ctx.putImageData(id,0,0)}
+  const blob=await new Promise(r=>c.toBlob(r,fmt,q));
+  const name=($('rename').checked?('IMG_'+Date.now()+'_'+(i+1)):f.name.replace(/\.[^.]+$/,'')+'-cleaned')+'.'+ext;
+  out.push({name,blob,left:await scanBlob(blob)});}
+ return out;
+}
 async function load(files){
  items=[];$('grid').innerHTML='';
  for(const f of files){
@@ -46,34 +85,34 @@ async function load(files){
     .filter(([m])=>text.toLowerCase().includes(m.toLowerCase())).map(([n])=>n);
   const url=URL.createObjectURL(f);const img=new Image();
   await new Promise(r=>{img.onload=r;img.src=url});
-  items.push({f,img,normal,ai});
+  items.push({f,img,normal,ai,segs:segments(buf,f.type)});
   const d=document.createElement('div');d.className='item';
   d.innerHTML=`<img src="${url}"><div class="small">${f.name}<br>${img.naturalWidth}×${img.naturalHeight} · ${(f.size/1024).toFixed(0)}KB<br>
   ${normal.map(x=>`<span class="tag">${x}</span>`).join('')||'<span class="tag ok">无普通元数据</span>'}
-  ${ai.map(x=>`<span class="tag warn">${x}</span>`).join('')||'<span class="tag ok">无强AI线索</span>'}</div>`;
+  ${ai.map(x=>`<span class="tag warn">${x}</span>`).join('')||'<span class="tag ok">无强AI线索</span>'}<br>${items[items.length-1].segs.join('<br>')||'未发现元数据段'}</div>`;
   $('grid').appendChild(d);
  }
- $('clean').disabled=!items.length;
+ $('clean').disabled=!items.length;$('zip').disabled=!items.length;
  const aiCount=items.filter(x=>x.ai.length).length;
  $('summary').textContent=`已载入 ${items.length} 张，其中 ${aiCount} 张有强 AI 线索。清理后将逐张下载。`;
 }
+$('preset').onchange=e=>{
+ const v=e.target.value;
+ if(v==='privacy'){$('fmt').value='image/jpeg';$('quality').value=92;$('maxside').value='0';$('grain').checked=false}
+ if(v==='natural'){$('fmt').value='image/jpeg';$('quality').value=90;$('maxside').value='2048';$('grain').checked=true}
+ if(v==='web'){$('fmt').value='image/webp';$('quality').value=80;$('maxside').value='1600';$('grain').checked=false}
+ $('qv').textContent=$('quality').value;
+};
 $('clean').onclick=async()=>{
- const fmt=$('fmt').value,ext=fmt.split('/')[1].replace('jpeg','jpg'),q=$('quality').value/100,max=+$('maxside').value;
- for(let i=0;i<items.length;i++){
-  const {f,img}=items[i];let w=img.naturalWidth,h=img.naturalHeight;
-  if(max&&Math.max(w,h)>max){const s=max/Math.max(w,h);w=Math.round(w*s);h=Math.round(h*s)}
-  const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');
-  ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);
-  if($('grain').checked){
-   const id=ctx.getImageData(0,0,w,h),d=id.data;
-   for(let p=0;p<d.length;p+=4){const n=(Math.random()-0.5)*10;d[p]+=n;d[p+1]+=n;d[p+2]+=n}
-   ctx.putImageData(id,0,0);
-  }
-  const blob=await new Promise(r=>c.toBlob(r,fmt,q));
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-  a.download=($('rename').checked?('IMG_'+Date.now()+'_'+(i+1)):f.name.replace(/\.[^.]+$/,'')+'-cleaned')+'.'+ext;
-  a.click();await new Promise(r=>setTimeout(r,350));
- }
- $('summary').textContent=`完成：已清理 ${items.length} 张。`;
+ const out=await processAll();
+ for(const o of out){const a=document.createElement('a');a.href=URL.createObjectURL(o.blob);a.download=o.name;a.click();await new Promise(r=>setTimeout(r,350))}
+ const left=out.flatMap(o=>o.left);
+ $('summary').textContent=`完成：已清理 ${out.length} 张。复检${left.length?'仍发现：'+[...new Set(left)].join('、'):'通过，未发现常见元数据标记'}。`;
+};
+$('zip').onclick=async()=>{
+ const out=await processAll();const zip=await makeZip(out);
+ const a=document.createElement('a');a.href=URL.createObjectURL(zip);a.download='cleaned-images.zip';a.click();
+ const left=out.flatMap(o=>o.left);
+ $('summary').textContent=`完成：${out.length} 张已打包 ZIP。复检${left.length?'仍发现：'+[...new Set(left)].join('、'):'通过'}。`;
 };
 </script></body></html>
