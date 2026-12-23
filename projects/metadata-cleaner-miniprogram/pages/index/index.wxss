@@ -1,0 +1,4 @@
+.page{padding:48rpx;background:#0d1420;min-height:100vh;color:#f5efe2}
+.title{font-size:52rpx;font-weight:700}.sub{color:#c9a45c;margin:16rpx 0 40rpx}
+button{background:#c9a45c;color:#111;margin:24rpx 0}.preview{width:100%;border-radius:16rpx}
+.info{white-space:pre-wrap;line-height:1.7;color:#d8dee9}.hidden{position:absolute;left:-9999px}

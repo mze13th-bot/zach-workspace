@@ -1,0 +1,9 @@
+<view class="page">
+  <view class="title">图片元数据清理</view>
+  <view class="sub">本地处理，不上传服务器</view>
+  <button bindtap="choose">选择图片</button>
+  <image wx:if="{{src}}" src="{{src}}" mode="widthFix" class="preview"></image>
+  <view wx:if="{{info}}" class="info">{{info}}</view>
+  <button wx:if="{{src}}" bindtap="clean">清理并保存</button>
+  <canvas canvas-id="c" class="hidden" style="width:{{w}}px;height:{{h}}px"></canvas>
+</view>
