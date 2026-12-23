@@ -1,0 +1,14 @@
+name: 待办任务
+description: 记录一件要做的事
+title: "[待办] "
+body:
+  - type: textarea
+    id: task
+    attributes:
+      label: 要做什么
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: 做到什么算完成

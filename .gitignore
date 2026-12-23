@@ -1,0 +1,9 @@
+# 隐私与大文件不要进公开仓库
+*.mp4
+*.mov
+*.wav
+*.mp3
+.env
+*password*
+*secret*
+.DS_Store
