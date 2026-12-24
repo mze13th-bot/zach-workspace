@@ -1,1 +1,1 @@
-{"pages":["pages/index/index"],"window":{"navigationBarTitleText":"图片元数据清理","navigationBarBackgroundColor":"#0d1420","navigationBarTextStyle":"white"}}
+{"pages":["pages/index/index","pages/privacy/privacy"],"window":{"navigationBarTitleText":"图片元数据清理","navigationBarBackgroundColor":"#0d1420","navigationBarTextStyle":"white","backgroundColor":"#0d1420"},"sitemapLocation":"sitemap.json","lazyCodeLoading":"requiredComponents"}

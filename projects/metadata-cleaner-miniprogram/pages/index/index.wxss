@@ -1,4 +1,4 @@
-.page{padding:48rpx;background:#0d1420;min-height:100vh;color:#f5efe2}
-.title{font-size:52rpx;font-weight:700}.sub{color:#c9a45c;margin:16rpx 0 40rpx}
-button{background:#c9a45c;color:#111;margin:24rpx 0}.preview{width:100%;border-radius:16rpx}
-.info{white-space:pre-wrap;line-height:1.7;color:#d8dee9}.hidden{position:absolute;left:-9999px}
+.wrap{padding:40rpx;background:#0d1420;min-height:100vh;color:#f5efe2}.title{font-size:48rpx;font-weight:600}.sub{color:#c9a45c;margin:12rpx 0 32rpx}
+.btn{margin:20rpx 0;background:#243650;color:#f5efe2;border-radius:16rpx}.gold{background:#c9a45c;color:#111}
+.card{background:#162033;border-radius:16rpx;padding:20rpx;margin:16rpx 0}.thumb{width:100%;height:300rpx;border-radius:12rpx}
+.info{white-space:pre-wrap;line-height:1.7;color:#c7d0df;margin-top:12rpx;font-size:26rpx}.note{color:#93a3ba;line-height:1.7;margin-top:24rpx;font-size:25rpx}.link{color:#c9a45c;margin-top:20rpx}

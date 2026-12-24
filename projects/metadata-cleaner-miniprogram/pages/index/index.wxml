@@ -1,9 +1,13 @@
-<view class="page">
+<view class="wrap">
   <view class="title">图片元数据清理</view>
   <view class="sub">本地处理，不上传服务器</view>
-  <button bindtap="choose">选择图片</button>
-  <image wx:if="{{src}}" src="{{src}}" mode="widthFix" class="preview"></image>
-  <view wx:if="{{info}}" class="info">{{info}}</view>
-  <button wx:if="{{src}}" bindtap="clean">清理并保存</button>
-  <canvas canvas-id="c" class="hidden" style="width:{{w}}px;height:{{h}}px"></canvas>
+  <button class="btn" bindtap="choose">选择图片（可多选）</button>
+  <view wx:for="{{items}}" wx:key="src" class="card">
+    <image src="{{item.src}}" mode="aspectFill" class="thumb"/>
+    <view class="info">{{item.info}}</view>
+  </view>
+  <button class="btn gold" disabled="{{!items.length}}" bindtap="clean">批量清理并保存相册</button>
+  <view class="note">普通元数据实拍也常有，不代表 AI。强 AI 线索包括 trainedAlgorithmicMedia、C2PA 生成声明和生成工具记录。未检测到不证明为实拍。</view>
+  <navigator url="/pages/privacy/privacy" class="link">隐私说明</navigator>
+  <canvas canvas-id="c" style="width:{{cw}}px;height:{{ch}}px;position:fixed;left:-9999px;top:0"></canvas>
 </view>
