@@ -1,1 +1,7 @@
-{"pages":["pages/index/index","pages/privacy/privacy"],"window":{"navigationBarTitleText":"图片元数据清理","navigationBarBackgroundColor":"#0d1420","navigationBarTextStyle":"white","backgroundColor":"#0d1420"},"sitemapLocation":"sitemap.json","lazyCodeLoading":"requiredComponents"}
+{"pages":["pages/index/index","pages/guide/guide","pages/history/history","pages/privacy/privacy"],
+"window":{"navigationBarTitleText":"ai拾光净图","navigationBarBackgroundColor":"#0d1420","navigationBarTextStyle":"white","backgroundColor":"#0d1420"},
+"tabBar":{"color":"#93a3ba","selectedColor":"#c9a45c","backgroundColor":"#101a2b","list":[
+{"pagePath":"pages/index/index","text":"处理"},
+{"pagePath":"pages/guide/guide","text":"指南"},
+{"pagePath":"pages/history/history","text":"记录"}]},
+"sitemapLocation":"sitemap.json","lazyCodeLoading":"requiredComponents"}

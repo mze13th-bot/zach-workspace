@@ -1,0 +1,3 @@
+.wrap{padding:36rpx;background:#0d1420;min-height:100vh;color:#f5efe2}.title{font-size:46rpx;font-weight:600;margin-bottom:24rpx}
+.card{background:#162033;border-radius:16rpx;padding:24rpx;margin:16rpx 0}.info{white-space:pre-wrap;line-height:1.8;color:#c7d0df}
+.empty{color:#93a3ba;line-height:1.8}.btn{margin-top:28rpx;background:#243650;color:#f5efe2;border-radius:16rpx}

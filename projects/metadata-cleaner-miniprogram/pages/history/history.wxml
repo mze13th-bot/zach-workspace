@@ -1,0 +1,4 @@
+<view class="wrap"><view class="title">处理记录</view>
+<view wx:if="{{!list.length}}" class="empty">还没有处理记录，先去首页处理一张图片吧。</view>
+<view wx:for="{{list}}" wx:key="time" class="card"><view class="info">{{item.time}}\n清理 {{item.count}} 张 · {{item.fmt}} · 质量 {{item.quality}}%</view></view>
+<button class="btn" bindtap="clear">清空记录</button></view>

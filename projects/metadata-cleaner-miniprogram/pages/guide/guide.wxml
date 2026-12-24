@@ -1,0 +1,5 @@
+<view class="wrap"><view class="title">使用指南</view>
+<view class="card"><view class="h">三步完成</view><view class="info">1. 点「选择图片」批量选图（最多9张）\n2. 查看每张的普通元数据与强 AI 线索\n3. 设置格式、质量、尺寸，点清理并保存相册</view></view>
+<view class="card"><view class="h">名词解释</view><view class="info">EXIF：拍摄时间、机型、镜头参数\nXMP：编辑与影像信息\nC2PA：内容来源凭证\ntrainedAlgorithmicMedia：生成式 AI 创建标记</view></view>
+<view class="card"><view class="h">隐私承诺</view><view class="info">所有处理在手机本地完成，图片不上传服务器，不收集账号信息。</view></view>
+</view>
